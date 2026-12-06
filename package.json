@@ -1,0 +1,18 @@
+{
+  "name": "rebound-rush",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Rebound Rush: a card-driven pawn race for family play, with four rule sets and four bot levels",
+  "workspaces": ["packages/rules", "packages/server", "packages/launcher-mock", "packages/client"],
+  "scripts": {
+    "build": "npm run build -w @rr/rules && npm run build -w @rr/server && npm run build -w @rr/launcher-mock && npm run build -w @rr/client",
+    "test": "npm test -w @rr/rules && npm test -w @rr/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @rr/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @rr/launcher-mock\" \"npm run dev -w @rr/server\" \"npm run dev -w @rr/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": { "node": ">=20" }
+}
