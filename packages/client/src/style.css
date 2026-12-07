@@ -124,8 +124,6 @@ body.playing header { display: none; }
 .iconbtn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; border-radius: 10px; flex: none; border: 0; background: transparent; color: var(--ink); text-decoration: none; }
 .iconbtn.sq { border: 1px solid var(--line); background: var(--panel); font-weight: 800; font-size: 12px; }
 .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e3ded4; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
-#micBtn { min-height: 40px; padding: 0 10px; }
-#micBtn.on { background: #2e9b5b; color: #fff; border-color: #2e9b5b; }
 #players { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 5px; padding: 0 10px 6px; }
 .pl { display: flex; gap: 6px; padding: 5px 7px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line); min-width: 0; }
 .pl.cur { background: #fff4ef; border-color: var(--accent); }
