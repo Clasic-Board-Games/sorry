@@ -8,6 +8,7 @@ import { $, $$, ask, closeModal, esc, toast } from './ui.js';
 import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
+import { turnAlerts } from './launcher-turn.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -62,6 +63,7 @@ export async function enter(r: Room) {
 }
 
 export async function leave(goLobby = true) {
+  turnAlerts.report(null);
   const r = room;
   room = null; T = null; forget(); bridge.setTable(null);
   await voice.leave();
@@ -78,6 +80,7 @@ export async function tryResume() {
 }
 
 function renderEmpty() {
+  turnAlerts.report(null);
   $('#empty').hidden = false; $('#waiting').hidden = true; $('#game').classList.add('idle');
   document.body.classList.remove('talk');
 }
@@ -173,6 +176,7 @@ function renderPlay() {
   $('#turnPill').textContent = ph.k === 'over' ? 'Game over' : mine ? 'Your turn' : cur?.name ?? '';
   $('#turnPill').style.background = ph.k === 'over' ? '' : SIDE[cur?.side ?? 0].c;
   $('#turnPill').style.color = ph.k === 'over' ? '' : '#fff';
+  turnAlerts.report(T.status === 'playing' && ph.k !== 'over' && cur ? { key: v.cur, isMe: v.cur === you() && !T.spectator, name: cur.name } : null);
   // Deck.
   const deck = $<HTMLButtonElement>('#deck');
   $('#deckN').textContent = v.deck ? `${v.deck} LEFT` : 'RESHUFFLE';
