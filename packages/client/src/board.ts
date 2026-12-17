@@ -13,10 +13,18 @@ const NS = 'http://www.w3.org/2000/svg';
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 const motionOk = () => !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-function pawnSvg(side: number) {
-  const s = SIDE[side], g = `pg${side}`;
+/** A pawn's Locker look: the Rebound Rush racer shape (helmet, rocket, knight) and the finish of the player's pawn (trim colour). */
+export interface PawnLook { shape?: string; trim?: string; accent?: string }
+
+function pawnSvg(side: number, look: PawnLook | null = null) {
+  const s = SIDE[side], g = `pg${side}`, rim = look?.trim ?? s.d, acc = look?.accent ?? look?.trim ?? s.d;
+  let head = `<circle cx="15" cy="11" r="8" fill="url(#${g})"/><ellipse cx="12" cy="7.5" rx="2.6" ry="1.8" fill="#fff" opacity=".6"/>`;
+  if (look?.shape === 'rocket') head = `<path d="M15 1 Q22 8 22 17 L8 17 Q8 8 15 1 Z" fill="url(#${g})"/><path d="M8 13 L4 19 L8 18 Z M22 13 L26 19 L22 18 Z" fill="${acc}"/><circle cx="15" cy="10" r="2.6" fill="#fff" stroke="${acc}" stroke-width="1.2"/>`;
+  else if (look?.shape === 'knight') head = `<circle cx="15" cy="11" r="8" fill="url(#${g})"/><path d="M9 7 L11 2 L13 6 L15 1 L17 6 L19 2 L21 7 Z" fill="${acc}"/><rect x="10" y="10" width="10" height="2.2" rx="1" fill="${acc}" opacity=".9"/>`;
+  else if (look?.shape === 'helmet') head = `<circle cx="15" cy="11" r="8" fill="url(#${g})"/><path d="M8.5 11.5 Q15 7.5 21.5 11.5 L21 14 Q15 11 9 14 Z" fill="${acc}" opacity=".9"/><ellipse cx="12" cy="7" rx="2.6" ry="1.6" fill="#fff" opacity=".6"/>`;
   return `<svg xmlns="${NS}" viewBox="0 0 30 48" width="30" height="48" aria-hidden="true"><defs><radialGradient id="${g}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${s.l}"/><stop offset=".45" stop-color="${s.c}"/><stop offset="1" stop-color="${s.d}"/></radialGradient></defs>`
-    + `<path d="M3 42 Q3 36 15 36 Q27 36 27 42 L27 43 Q15 48 3 43 Z" fill="${s.d}"/><path d="M3 41 Q3 36 15 36 Q27 36 27 41 Q15 45 3 41 Z" fill="url(#${g})"/><path d="M8 37 Q11 26 12 19 h6 Q19 26 22 37 Z" fill="url(#${g})"/><ellipse cx="15" cy="19" rx="6.5" ry="2" fill="${s.d}"/><circle cx="15" cy="11" r="8" fill="url(#${g})"/><ellipse cx="12" cy="7.5" rx="2.6" ry="1.8" fill="#fff" opacity=".6"/></svg>`;
+    + `<path d="M3 42 Q3 36 15 36 Q27 36 27 42 L27 43 Q15 48 3 43 Z" fill="${rim}"/><path d="M3 41 Q3 36 15 36 Q27 36 27 41 Q15 45 3 41 Z" fill="url(#${g})"/><path d="M8 37 Q11 26 12 19 h6 Q19 26 22 37 Z" fill="url(#${g})"/><ellipse cx="15" cy="19" rx="6.5" ry="2" fill="${rim}"/>`
+    + head + `</svg>`;
 }
 
 export interface PawnState { movable: boolean; selected: boolean; target: boolean }
@@ -28,6 +36,18 @@ export interface PawnState { movable: boolean; selected: boolean; target: boolea
 export class Board {
   readonly plane: HTMLDivElement;
   private pawnEls = new Map<string, HTMLDivElement>();
+  private looks: (PawnLook | null)[] = [];
+  private lookKey = '';
+  /** Each side's pawn look from the launcher Locker (null = the normal pawn). Redraws standing pawns when it changes. */
+  setLooks(looks: (PawnLook | null)[]) {
+    const key = JSON.stringify(looks);
+    if (key === this.lookKey) return;
+    this.lookKey = key; this.looks = looks;
+    for (const [k, el] of this.pawnEls) {
+      const side = +k.split('-')[0], svg = el.querySelector('.stand svg');
+      if (svg) svg.outerHTML = pawnSvg(side, looks[side] ?? null);
+    }
+  }
   private mkLayer: HTMLDivElement;
   private shown: Pos[][] = [[], [], [], []];
   private seq = -1;
@@ -124,7 +144,7 @@ export class Board {
     if (!el) {
       el = document.createElement('div');
       el.className = 'pawn';
-      el.innerHTML = `<span class="shd"></span><span class="ring"></span><div class="hop"><button class="stand" data-pawn="${key}" aria-label="${SIDE[side].n} pawn ${k + 1}">${pawnSvg(side)}<span class="ltr" hidden>${SIDE[side].n[0]}</span></button></div>`;
+      el.innerHTML = `<span class="shd"></span><span class="ring"></span><div class="hop"><button class="stand" data-pawn="${key}" aria-label="${SIDE[side].n} pawn ${k + 1}">${pawnSvg(side, this.looks[side] ?? null)}<span class="ltr" hidden>${SIDE[side].n[0]}</span></button></div>`;
       this.plane.appendChild(el);
       this.pawnEls.set(key, el);
       this.standUp(el);

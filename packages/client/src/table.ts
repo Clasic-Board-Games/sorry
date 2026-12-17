@@ -1,7 +1,8 @@
 import type { Room } from 'colyseus.js';
 import { BOT_LEVELS, HOME, MODES, START, cardName, legalMoves, type Card, type GameView, type Move } from '@rr/rules';
-import { Board, SIDE, type PawnState } from './board.js';
+import { Board, SIDE, type PawnLook, type PawnState } from './board.js';
 import { cardHtml, cardText } from './cards.js';
+import { gameLook, onLooksChange, pawn, shade, tableTheme, wantLooks } from './cosmetics.js';
 import { forget, net, remember, type ChatLine, type TableInfo } from './net.js';
 import { app } from './state.js';
 import { $, $$, ask, closeModal, esc, toast } from './ui.js';
@@ -125,6 +126,7 @@ function render() {
   const mySide = you() !== null ? v.players[you()!].side : 0;
   if (faced !== mySide) { faced = mySide; board.face(mySide); }
   board.letters = !!app.settings.game.colorHelp;
+  board.setLooks(pawnLooks(v));
   board.update(v.pawns, v.last);
   $('#game').classList.toggle('spectate', !!T.spectator);
   renderPlayers(v);
@@ -388,3 +390,20 @@ export function initTable() {
   voice.onChange(renderMic);
   renderEmpty();
 }
+
+// ---- Locker looks: each racer's Rebound Rush pawn shape and pawn finish, and the host's table theme.
+function pawnLooks(v: GameView): (PawnLook | null)[] {
+  const out: (PawnLook | null)[] = [null, null, null, null];
+  if (!T) return out;
+  wantLooks(T.seats.filter(s => s && !s.bot).map(s => s.id));
+  tableTheme(T.seats.find(s => s && s.host && !s.bot)?.id, (t, felt) => `#stage { background: radial-gradient(ellipse at 50% 35%, ${shade(felt, 0.12)} 0%, ${shade(felt, -0.3)} 50%, ${shade(t.room, -0.6)} 100%); }`);
+  v.players.forEach((p, i) => {
+    const seat = T!.seats[i];
+    if (!seat || seat.bot) return;
+    const g = gameLook(seat.id), pw = pawn(seat.id);
+    if (!g && !pw) return;
+    out[p.side] = { shape: g ? String(g.a[2]) : undefined, accent: g ? String(g.a[1]) : pw?.trim, trim: pw?.trim ?? (g ? String(g.a[1]) : undefined) };
+  });
+  return out;
+}
+onLooksChange(() => { const v = T?.view; if (v && board) board.setLooks(pawnLooks(v)); });
