@@ -1,0 +1,37 @@
+/* Rebound Rush car screen: a square board that fills the height, the card in the middle. */
+.k-stage { container-type: size; }
+.rr-board { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; background: #f4ecdf; border-radius: 1.2rem; box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.4); color: #2d2438; }
+.rr-board > div, .rr-board > button { position: absolute; box-sizing: border-box; }
+.sq { border: 1px solid rgba(45, 36, 56, 0.18); background: #fffaf2; }
+.slide { background: var(--sc); opacity: 0.85; border-radius: 0.3rem; }
+.slide.head { clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 1; border-radius: 0; }
+.slide.tail { border-radius: 50%; }
+.lane { background: var(--sl); border: 2px solid var(--sc); }
+.circle { border-radius: 50%; background: var(--sl); border: 0.25rem solid var(--sc); display: grid; place-items: center; }
+.circle span { font-family: Fredoka, sans-serif; font-size: clamp(0.6rem, 1.6cqh, 1rem); color: var(--sc); filter: brightness(0.7); text-transform: uppercase; letter-spacing: 0.05em; }
+.circle.home { background: var(--sc); }
+.circle.home span { color: #fff; filter: none; }
+.circle.off { opacity: 0.35; }
+.mid { left: 30%; top: 30%; width: 40%; height: 40%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; cursor: pointer; }
+.deck { font-size: clamp(0.8rem, 2cqh, 1.1rem); color: #6b5f73; }
+.rr-card { width: 52%; aspect-ratio: 0.72; border-radius: 1rem; background: #fff; border: 0.3rem solid #ff5a36; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; text-align: center; padding: 0.5rem; box-sizing: border-box; box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.25); animation: flip 0.35s ease-out; }
+.rr-card b { font-family: Fredoka, sans-serif; font-size: clamp(2rem, 8cqh, 4.6rem); line-height: 1; color: #ff5a36; }
+.rr-card small { font-size: clamp(0.7rem, 1.8cqh, 1rem); color: #2d2438; }
+.rr-card.rebound b { font-size: clamp(1.1rem, 4cqh, 2.2rem); color: #7d4bb3; }
+.rr-card.rebound { border-color: #7d4bb3; }
+.rr-card.back { background: linear-gradient(135deg, #2d2438, #120e17); border-color: #ff5a36; }
+.rr-card.back span { font-size: clamp(2rem, 8cqh, 4.6rem); color: #ff5a36; }
+@keyframes flip { from { transform: rotateY(90deg); } to { transform: none; } }
+.pawn { width: 5.2%; height: 5.2%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--sc); border: 0.2rem solid #fff; box-shadow: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.45); transition: left 0.12s linear, top 0.12s linear; z-index: 2; }
+.pawn i { position: absolute; inset: 22%; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+.pawn.can { cursor: pointer; animation: glow 0.9s ease-in-out infinite alternate; z-index: 3; }
+.pawn.can::after { content: ''; position: absolute; inset: -70%; border-radius: 50%; }
+.pawn.sel { outline: 0.3rem solid var(--sun, #ffc83d); outline-offset: 0.15rem; z-index: 4; }
+.pawn.walk { z-index: 5; transform: translate(-50%, -60%) scale(1.2); }
+@keyframes glow { from { box-shadow: 0 0 0 0.15rem #ffc83d; } to { box-shadow: 0 0 0 0.45rem rgba(255, 200, 61, 0.55); } }
+.target { all: unset; position: absolute; transform: translate(-50%, -50%); min-width: 6%; height: 6%; padding: 0 0.3rem; box-sizing: border-box; border-radius: 1rem; background: #ffc83d; color: #14163a; font-family: Fredoka, sans-serif; font-size: clamp(0.8rem, 2.2cqh, 1.2rem); display: grid; place-items: center; z-index: 6; cursor: pointer; box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.45); animation: pop 0.25s ease-out; }
+.target.hit { background: #ff5a6e; color: #fff; }
+.target::after { content: ''; position: absolute; inset: -40%; }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0.4); } to { transform: translate(-50%, -50%) scale(1); } }
+.k-seat .side { width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid #fff; }
+.k-actions .bsg-btn2 { text-align: left; }
