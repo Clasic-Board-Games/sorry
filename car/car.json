@@ -1,0 +1,11 @@
+{
+  "id": "rebound-rush",
+  "name": "Rebound Rush",
+  "blurb": "Draw a card, race your pawns Home and bump rivals back to Start.",
+  "color": "#ff5a36",
+  "icon": "icon.svg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "bots": true,
+  "minutes": 25
+}
